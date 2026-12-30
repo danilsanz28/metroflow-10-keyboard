@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="english_ime_name" translatable="false">MetroFlow 10 (Debug)</string>
+    <string name="spell_checker_service_name" translatable="false">MetroFlow 10 Spell Checker</string>
+    <string name="ime_settings" translatable="false">MetroFlow 10 Settings</string>
+</resources>

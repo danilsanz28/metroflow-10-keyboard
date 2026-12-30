@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Thin line-art smiley matching Windows 10 Mobile bottom-row emoji key -->
+    <path
+        android:fillColor="#FFF"
+        android:pathData="M12,3.2C7.14,3.2 3.2,7.14 3.2,12s3.94,8.8 8.8,8.8s8.8,-3.94 8.8,-8.8S16.86,3.2 12,3.2zM12,19.4c-4.08,0 -7.4,-3.32 -7.4,-7.4S7.92,4.6 12,4.6s7.4,3.32 7.4,7.4S16.08,19.4 12,19.4zM9.2,10.2m-1.05,0a1.05,1.05 0,1 1,2.1 0a1.05,1.05 0,1 1,-2.1 0M14.8,10.2m-1.05,0a1.05,1.05 0,1 1,2.1 0a1.05,1.05 0,1 1,-2.1 0M12,16.6c-2.25,0 -4.16,-1.35 -4.85,-3.3l1.32,-0.46c0.5,1.42 1.88,2.36 3.53,2.36s3.03,-0.94 3.53,-2.36l1.32,0.46C16.16,15.25 14.25,16.6 12,16.6z" />
+</vector>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+    Windows 10 Mobile (Metro UI) sharp 0dp flat keyboard style
+-->
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <style name="KeyboardTheme.Metro_Base_Border"
+           parent="KeyboardTheme.LXX_Base">
+        <item name="keyboardStyle">@style/Keyboard.Metro_Base_Border</item>
+        <item name="keyboardViewStyle">@style/KeyboardView.Metro_Base_Border</item>
+        <item name="mainKeyboardViewStyle">@style/MainKeyboardView.Metro_Base_Border</item>
+        <item name="emojiPalettesViewStyle">@style/EmojiPalettesView.Metro_Base_Border</item>
+        <item name="clipboardHistoryViewStyle">@style/ClipboardHistoryView.Metro_Base_Border</item>
+        <item name="popupKeysKeyboardViewStyle">@style/PopupKeysKeyboardView.Metro_Base_Border</item>
+        <item name="suggestionStripViewStyle">@style/SuggestionStripView.Metro_Base_Border</item>
+    </style>
+
+    <style name="Keyboard.Metro_Base_Border" parent="Keyboard">
+        <item name="themeId">MetroBaseBorder</item>
+        <item name="horizontalGap">1.5%p</item>
+        <item name="verticalGap">2.5%p</item>
+    </style>
+
+    <style name="KeyboardView.Metro_Base_Border" parent="KeyboardView.LXX_Base">
+        <item name="android:background">@drawable/keyboard_background_lxx_base_border</item>
+        <item name="keyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="functionalKeyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="spacebarBackground">@drawable/btn_keyboard_key_metro_border</item>
+    </style>
+
+    <style name="MainKeyboardView.Metro_Base_Border" parent="MainKeyboardView.LXX_Base">
+        <item name="android:background">@drawable/keyboard_background_lxx_base_border</item>
+        <item name="keyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="functionalKeyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="spacebarBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="keyPreviewBackground">@drawable/keyboard_key_feedback_metro</item>
+    </style>
+
+    <style name="EmojiPalettesView.Metro_Base_Border" parent="EmojiPalettesView.LXX_Base">
+        <item name="categoryPageIndicatorBackground">@color/emoji_tab_page_indicator_background_lxx_base_border</item>
+        <item name="android:background">@drawable/keyboard_background_lxx_base_border</item>
+        <item name="keyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="functionalKeyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="spacebarBackground">@drawable/btn_keyboard_key_metro_border</item>
+    </style>
+
+    <style name="ClipboardHistoryView.Metro_Base_Border" parent="ClipboardHistoryView.LXX_Base">
+        <item name="android:background">@drawable/keyboard_background_lxx_base_border</item>
+        <item name="keyBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="functionalKeyBackground">@drawable/btn_keyboard_key_metro_border</item>
+    </style>
+
+    <style name="PopupKeysKeyboardView.Metro_Base_Border" parent="PopupKeysKeyboardView.LXX_Base">
+        <item name="android:background">@drawable/keyboard_popup_panel_background_metro</item>
+        <item name="keyBackground">@drawable/btn_keyboard_key_popup_metro</item>
+    </style>
+
+    <style name="SuggestionStripView.Metro_Base_Border" parent="SuggestionStripView.LXX_Base">
+        <item name="android:background">@drawable/keyboard_suggest_strip_lxx_base_border</item>
+    </style>
+</resources>

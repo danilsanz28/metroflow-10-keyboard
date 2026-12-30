@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Crisp sharp-cornered thin outline backspace icon matching Windows 10 Mobile -->
+    <path
+        android:fillColor="#FFF"
+        android:pathData="M21.5,5.5H8.1L2.6,12l5.5,6.5h13.4V5.5zM20.1,17.1H8.75L4.45,12l4.3,-5.1H20.1V17.1zM11.3,8.9L10.3,9.9L12.4,12l-2.1,2.1l1,1l2.1,-2.1l2.1,2.1l1,-1L14.4,12l2.1,-2.1l-1,-1l-2.1,2.1L11.3,8.9z" />
+</vector>

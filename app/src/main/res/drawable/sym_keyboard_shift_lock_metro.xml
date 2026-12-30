@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Windows 10 Mobile Caps Lock: upward arrow + underline bar -->
+    <path
+        android:fillColor="#FFF"
+        android:pathData="M12,4.2L6.2,10l1.3,1.3L11.1,7.7V16.2h1.8V7.7l3.6,3.6L17.8,10L12,4.2zM7,18.4h10V20H7V18.4z" />
+</vector>
