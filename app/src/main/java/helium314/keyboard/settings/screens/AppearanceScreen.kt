@@ -30,6 +30,7 @@ import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.latin.utils.Theme
@@ -58,6 +59,7 @@ fun AppearanceScreen(
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     val items = listOf(
         R.string.settings_screen_theme,
+        SettingsWithoutKey.W10M_COLORS,
         Settings.PREF_THEME_STYLE,
         Settings.PREF_W10M_POINTING_STICK,
         Settings.PREF_ICON_STYLE,
@@ -104,6 +106,13 @@ fun AppearanceScreen(
 }
 
 fun createAppearanceSettings(context: Context) = listOf(
+    Setting(context, SettingsWithoutKey.W10M_COLORS, R.string.w10m_colors_title, R.string.w10m_colors_summary) { setting ->
+        Preference(
+            name = setting.title,
+            description = setting.description,
+            onClick = { SettingsDestination.navigateTo(SettingsDestination.W10MColors) }
+        )
+    },
     Setting(context, Settings.PREF_W10M_POINTING_STICK, R.string.w10m_pointing_stick_title, R.string.w10m_pointing_stick_summary) {
         SwitchPreference(it, Defaults.PREF_W10M_POINTING_STICK) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },

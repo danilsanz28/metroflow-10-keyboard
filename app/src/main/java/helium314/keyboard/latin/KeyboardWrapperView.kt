@@ -9,6 +9,7 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import helium314.keyboard.keyboard.KeyboardActionListener
@@ -127,6 +128,19 @@ class KeyboardWrapperView @JvmOverloads constructor(
                 Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE,
                 false /* isKeyRepeat */)
         }
+    }
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        var anyConsumed = false
+        var lastResult = insets
+        for (i in 0 until childCount) {
+            val childResult = getChildAt(i).dispatchApplyWindowInsets(WindowInsets(insets))
+            if (childResult.isConsumed) {
+                anyConsumed = true
+                lastResult = childResult
+            }
+        }
+        return if (anyConsumed) lastResult else insets
     }
 
     @SuppressLint("RtlHardcoded")

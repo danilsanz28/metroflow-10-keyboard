@@ -24,6 +24,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.drawable.toBitmap
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_HOLO
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_MATERIAL
+import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_METRO
 import helium314.keyboard.latin.common.ColorType.*
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.adjustLuminosityAndKeepAlpha
@@ -200,7 +201,9 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
             doubleAdjustedBackground = darken(adjustedBackground)
         }
         adjustedBackgroundStateList =
-            if (themeStyle == STYLE_HOLO) {
+            if (themeStyle == STYLE_METRO) {
+                pressedStateList(doubleAdjustedAccent, adjustedBackground)
+            } else if (themeStyle == STYLE_HOLO) {
                 pressedStateList(accent, adjustedBackground)
             } else if (isNight) {
                 if (hasKeyBorders) pressedStateList(doubleAdjustedAccent, keyBackground)
@@ -222,7 +225,18 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
             if (themeStyle == STYLE_HOLO) colorFilter(adjustedBackground)
             else colorFilter(keyBackground)
 
-        if (hasKeyBorders) {
+        if (themeStyle == STYLE_METRO) {
+            val metroPressed = if (isNight) doubleAdjustedAccent else adjustedAccent
+            backgroundStateList = pressedStateList(metroPressed, background)
+            keyStateList = if (hasKeyBorders) pressedStateList(metroPressed, keyBackground)
+                else pressedStateList(metroPressed, Color.TRANSPARENT)
+            functionalKeyStateList = if (hasKeyBorders) {
+                pressedStateList(metroPressed, if (!isNight) functionalKey else doubleAdjustedKeyBackground)
+            } else pressedStateList(metroPressed, Color.TRANSPARENT)
+            actionKeyStateList = if (!isNight) pressedStateList(gesture, accent)
+                else pressedStateList(doubleAdjustedAccent, accent)
+            spaceBarStateList = pressedStateList(metroPressed, spaceBar)
+        } else if (hasKeyBorders) {
             backgroundStateList =
                 if (!isNight) pressedStateList(adjustedFunctionalKey, background)
                 else pressedStateList(adjustedKeyBackground, background)
@@ -279,10 +293,12 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
     override fun get(color: ColorType): Int = when (color) {
         TOOL_BAR_KEY_ENABLED_BACKGROUND, EMOJI_CATEGORY_SELECTED, ACTION_KEY_BACKGROUND, CLIPBOARD_PIN -> accent
         SHIFT_KEY_ICON -> if (accentShiftedIcon) accent else keyText
-        AUTOFILL_BACKGROUND_CHIP, GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, KEY_PREVIEW_BACKGROUND -> adjustedBackground
+        AUTOFILL_BACKGROUND_CHIP, GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND -> adjustedBackground
+        KEY_PREVIEW_BACKGROUND -> if (themeStyle == STYLE_METRO) (if (isNight) doubleAdjustedAccent else adjustedAccent) else adjustedBackground
         TOOL_BAR_EXPAND_KEY_BACKGROUND -> if (!isNight) accent else doubleAdjustedBackground
         GESTURE_TRAIL -> gesture
-        KEY_TEXT, SUGGESTION_AUTO_CORRECT, REMOVE_SUGGESTION_ICON, EMOJI_KEY_TEXT, KEY_PREVIEW_TEXT, POPUP_KEY_TEXT,
+        KEY_PREVIEW_TEXT -> if (themeStyle == STYLE_METRO) Color.WHITE else keyText
+        KEY_TEXT, SUGGESTION_AUTO_CORRECT, REMOVE_SUGGESTION_ICON, EMOJI_KEY_TEXT, POPUP_KEY_TEXT,
             KEY_ICON, POPUP_KEY_ICON, ONE_HANDED_MODE_BUTTON, EMOJI_CATEGORY, TOOL_BAR_KEY, FUNCTIONAL_KEY_TEXT,
             EMOJI_SEARCH_TEXT, CLIPBOARD_SUGGESTION_ICON -> keyText
         KEY_HINT_TEXT -> keyHintText
@@ -334,7 +350,7 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         SHIFT_KEY_ICON -> if (accentShiftedIcon) accentColorFilter else keyTextFilter
         REMOVE_SUGGESTION_ICON, EMOJI_CATEGORY, KEY_TEXT,
             KEY_ICON, ONE_HANDED_MODE_BUTTON, TOOL_BAR_KEY, TOOL_BAR_EXPAND_KEY -> keyTextFilter
-        KEY_PREVIEW_BACKGROUND -> adjustedBackgroundFilter
+        KEY_PREVIEW_BACKGROUND -> if (themeStyle == STYLE_METRO) accentColorFilter else adjustedBackgroundFilter
         ACTION_KEY_ICON -> actionKeyIconColorFilter
         else -> colorFilter(get(color))
     }
@@ -343,7 +359,7 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         if (view.background == null)
             view.setBackgroundColor(Color.WHITE) // set white to make the color filters work
         when (color) {
-            KEY_PREVIEW_BACKGROUND -> view.background.colorFilter = adjustedBackgroundFilter
+            KEY_PREVIEW_BACKGROUND -> view.background.colorFilter = if (themeStyle == STYLE_METRO) accentColorFilter else adjustedBackgroundFilter
             FUNCTIONAL_KEY_BACKGROUND, KEY_BACKGROUND, MORE_SUGGESTIONS_WORD_BACKGROUND, SPACE_BAR_BACKGROUND, STRIP_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND -> setColor(view.background, color)
             ONE_HANDED_MODE_BUTTON -> setColor(view.background, if (keyboardBackground == null) MAIN_BACKGROUND else STRIP_BACKGROUND)
             MORE_SUGGESTIONS_BACKGROUND -> view.background.colorFilter = backgroundFilter
@@ -421,7 +437,11 @@ class DefaultColors (
             adjustedBackground = darken(background)
             doubleAdjustedBackground = darken(adjustedBackground)
         }
-        adjustedBackgroundStateList = pressedStateList(doubleAdjustedBackground, adjustedBackground)
+        adjustedBackgroundStateList = if (themeStyle == STYLE_METRO) {
+            pressedStateList(accent, adjustedBackground)
+        } else {
+            pressedStateList(doubleAdjustedBackground, adjustedBackground)
+        }
 
         val stripBackground: Int
         val pressedStripElementBackground: Int
@@ -448,7 +468,16 @@ class DefaultColors (
         }
 
         adjustedBackgroundFilter = colorFilter(adjustedBackground)
-        if (hasKeyBorders) {
+        if (themeStyle == STYLE_METRO) {
+            // Windows 10 Mobile: all pressed keys light up with the solid accent color
+            backgroundStateList = pressedStateList(accent, background)
+            keyStateList = if (hasKeyBorders) pressedStateList(accent, keyBackground)
+                else pressedStateList(accent, Color.TRANSPARENT)
+            functionalKeyStateList = if (hasKeyBorders) pressedStateList(accent, functionalKey)
+                else pressedStateList(accent, Color.TRANSPARENT)
+            actionKeyStateList = pressedStateList(brightenOrDarken(accent, true), accent)
+            spaceBarStateList = pressedStateList(accent, spaceBar)
+        } else if (hasKeyBorders) {
             backgroundStateList = pressedStateList(brightenOrDarken(background, true), background)
             keyStateList = if (themeStyle == STYLE_HOLO) pressedStateList(keyBackground, keyBackground)
                 else pressedStateList(brightenOrDarken(keyBackground, true), keyBackground)
@@ -479,11 +508,13 @@ class DefaultColors (
         TOOL_BAR_KEY_ENABLED_BACKGROUND, EMOJI_CATEGORY_SELECTED, ACTION_KEY_BACKGROUND, CLIPBOARD_PIN -> accent
         SHIFT_KEY_ICON -> if (accentShiftedIcon) accent else keyText
         AUTOFILL_BACKGROUND_CHIP -> if (themeStyle == STYLE_MATERIAL && !hasKeyBorders) background else adjustedBackground
-        GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, KEY_PREVIEW_BACKGROUND -> adjustedBackground
+        GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND -> adjustedBackground
+        KEY_PREVIEW_BACKGROUND -> if (themeStyle == STYLE_METRO) accent else adjustedBackground
         TOOL_BAR_EXPAND_KEY_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND -> doubleAdjustedBackground
         GESTURE_TRAIL -> gesture
+        KEY_PREVIEW_TEXT -> if (themeStyle == STYLE_METRO) (if (isBrightColor(accent)) Color.DKGRAY else Color.WHITE) else keyText
         KEY_TEXT, REMOVE_SUGGESTION_ICON, FUNCTIONAL_KEY_TEXT, KEY_ICON, EMOJI_KEY_TEXT,
-            POPUP_KEY_TEXT, POPUP_KEY_ICON, KEY_PREVIEW_TEXT, EMOJI_SEARCH_TEXT, CLIPBOARD_SUGGESTION_ICON -> keyText
+            POPUP_KEY_TEXT, POPUP_KEY_ICON, EMOJI_SEARCH_TEXT, CLIPBOARD_SUGGESTION_ICON -> keyText
         KEY_HINT_TEXT -> keyHintText
         SPACE_BAR_TEXT -> spaceBarText
         FUNCTIONAL_KEY_BACKGROUND, EMOJI_SEARCH_BACKGROUND -> functionalKey
@@ -532,7 +563,8 @@ class DefaultColors (
         if (view.background == null)
             view.setBackgroundColor(Color.WHITE) // set white to make the color filters work
         when (color) {
-            KEY_PREVIEW_BACKGROUND, POPUP_KEYS_BACKGROUND -> view.background.colorFilter = adjustedBackgroundFilter
+            KEY_PREVIEW_BACKGROUND -> view.background.colorFilter = if (themeStyle == STYLE_METRO) accentColorFilter else adjustedBackgroundFilter
+            POPUP_KEYS_BACKGROUND -> view.background.colorFilter = adjustedBackgroundFilter
             FUNCTIONAL_KEY_BACKGROUND, KEY_BACKGROUND, MORE_SUGGESTIONS_WORD_BACKGROUND, SPACE_BAR_BACKGROUND, STRIP_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND -> setColor(view.background, color)
             ONE_HANDED_MODE_BUTTON -> setColor(view.background, if (keyboardBackground == null) MAIN_BACKGROUND else STRIP_BACKGROUND)
             MORE_SUGGESTIONS_BACKGROUND -> view.background.colorFilter = backgroundFilter
@@ -556,7 +588,7 @@ class DefaultColors (
         SHIFT_KEY_ICON -> if (accentShiftedIcon) accentColorFilter else keyTextFilter
         KEY_TEXT, KEY_ICON -> keyTextFilter
         REMOVE_SUGGESTION_ICON, EMOJI_CATEGORY, ONE_HANDED_MODE_BUTTON, TOOL_BAR_KEY, TOOL_BAR_EXPAND_KEY -> suggestionTextFilter
-        KEY_PREVIEW_BACKGROUND -> adjustedBackgroundFilter
+        KEY_PREVIEW_BACKGROUND -> if (themeStyle == STYLE_METRO) accentColorFilter else adjustedBackgroundFilter
         ACTION_KEY_ICON -> actionKeyIconColorFilter
         else -> colorFilter(get(color)) // create color filter (not great for performance, so the frequently used filters should be stored)
     }

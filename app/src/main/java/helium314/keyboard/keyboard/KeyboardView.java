@@ -426,9 +426,10 @@ public class KeyboardView extends View {
             }
 
             if (key.isEnabled()) {
+                final boolean isMetroPressed = KeyboardTheme.STYLE_METRO.equals(mColors.getThemeStyle()) && key.isPressed();
                 if (StringUtilsKt.isEmoji(label))
                     paint.setColor(key.selectTextColor(params) | 0xFF000000); // ignore alpha for emojis (though actually color isn't applied anyway and we could just set white)
-                else if (key.hasActionKeyBackground())
+                else if (isMetroPressed || key.hasActionKeyBackground())
                     paint.setColor(mColors.get(ColorType.ACTION_KEY_ICON));
                 else if (this instanceof EmojiPageKeyboardView)
                     paint.setColor(mColors.get(ColorType.EMOJI_KEY_TEXT));
@@ -591,11 +592,11 @@ public class KeyboardView extends View {
         final Paint paint = new Paint();
         paint.setAntiAlias(true);
         if (key == null) {
-            paint.setTypeface(mKeyDrawParams.mTypeface);
+            paint.setTypeface(KeyboardTypeface.resolve(null, mKeyDrawParams.mTypeface));
             paint.setTextSize(mKeyDrawParams.mLabelSize);
         } else {
             paint.setColor(key.selectTextColor(mKeyDrawParams));
-            paint.setTypeface(key.selectTypeface(mKeyDrawParams));
+            paint.setTypeface(KeyboardTypeface.resolve(key.getLabel(), key.selectTypeface(mKeyDrawParams)));
             paint.setTextSize(key.selectTextSize(mKeyDrawParams) * mFontSizeMultiplier);
         }
         return paint;
@@ -641,7 +642,9 @@ public class KeyboardView extends View {
     }
 
     private void setKeyIconColor(Key key, Drawable icon, Keyboard keyboard) {
-        if (key.hasActionKeyBackground()) {
+        if (KeyboardTheme.STYLE_METRO.equals(mColors.getThemeStyle()) && key.isPressed()) {
+            mColors.setColor(icon, ColorType.ACTION_KEY_ICON);
+        } else if (key.hasActionKeyBackground()) {
             mColors.setColor(icon, ColorType.ACTION_KEY_ICON);
         } else if (key.isShift() && keyboard != null) {
             if (keyboard.mId.getElement().isAlphabetShifted())

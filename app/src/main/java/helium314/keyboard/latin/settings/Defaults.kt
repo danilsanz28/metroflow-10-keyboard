@@ -48,6 +48,7 @@ object Defaults {
     fun PREF_ICON_STYLE(prefs: SharedPreferences) = prefs.getString(Settings.PREF_THEME_STYLE, PREF_THEME_STYLE)!!
     const val PREF_ACCENT_SHIFTED_ICON = true
     const val PREF_W10M_POINTING_STICK = true
+    const val PREF_W10M_ACCENT_COLOR = 0xFF4864F6.toInt()
     const val PREF_THEME_COLORS = KeyboardTheme.THEME_W10M_DARK
     const val PREF_THEME_COLORS_NIGHT = KeyboardTheme.THEME_W10M_DARK
     const val PREF_THEME_KEY_BORDERS = true

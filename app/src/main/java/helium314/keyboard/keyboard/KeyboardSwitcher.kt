@@ -21,6 +21,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
 import android.widget.HorizontalScrollView
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
@@ -61,6 +63,25 @@ class KeyboardSwitcher private constructor() {
     private var inputView: InputViewBinding? = null
 
     private val insetsUpdater: InsetsOutlineProvider = InsetsOutlineProvider()
+
+    private fun syncSecondaryViewSystemInsets(target: View) {
+        val inputView = inputView ?: return
+        if (Settings.getValues().mIsFloatingKeyboard) {
+            target.setPadding(0, 0, 0, 0)
+            return
+        }
+        val kv = inputView.keyboardView
+        if (kv.paddingBottom > 0 || kv.paddingLeft > 0 || kv.paddingRight > 0) {
+            target.setPadding(kv.paddingLeft, kv.paddingTop, kv.paddingRight, kv.paddingBottom)
+        } else {
+            val bars = ViewCompat.getRootWindowInsets(inputView.root)
+                ?.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
+            if (bars != null) {
+                target.setPadding(bars.left, 0, bars.right, bars.bottom)
+            }
+        }
+        target.requestApplyInsets()
+    }
 
     // clipboard & emoji views are initially view stubs, and only created when needed
     // the inflated views are not accessible from the binding (really?), so we manage them separately
@@ -568,11 +589,13 @@ class KeyboardSwitcher private constructor() {
             inputView.clipboardStripScrollView.isGone = true
             inputView.emojiTabStrip.isGone = false
             clipboardHistory?.isGone = true
-            inputView.emojiPalettesView.startEmojiPalettes(
+            val emojiView = inputView.emojiPalettesView
+            syncSecondaryViewSystemInsets(emojiView)
+            emojiView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
             )
-            inputView.emojiPalettesView.isGone = false
+            emojiView.isGone = false
         }
 
         override fun setClipboardKeyboard() {
@@ -589,11 +612,13 @@ class KeyboardSwitcher private constructor() {
             inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
             inputView.clipboardStripScrollView.isGone = false
             emojiPalettes?.isGone = true
-            inputView.clipboardHistoryView.startClipboardHistory(
+            val clipboardView = inputView.clipboardHistoryView
+            syncSecondaryViewSystemInsets(clipboardView)
+            clipboardView.startClipboardHistory(
                 latinIME.clipboardHistoryManager, inputView.keyboardView.keyVisualAttribute,
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
             )
-            inputView.clipboardHistoryView.isGone = false
+            clipboardView.isGone = false
         }
 
         override fun setNumpadKeyboard() {

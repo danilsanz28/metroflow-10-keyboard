@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import helium314.keyboard.keyboard.Key;
+import helium314.keyboard.keyboard.KeyboardTheme;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
 import helium314.keyboard.latin.common.CoordinateUtils;
@@ -84,13 +85,30 @@ public final class KeyPreviewChoreographer {
 
     private void placeKeyPreview(Key key, KeyPreviewView keyPreviewView, KeyboardIconsSet iconsSet,
             KeyDrawParams drawParams, int fullKeyboardViewWidth, int[] originCoords) {
+        Colors colors = Settings.getValues().mColors;
+        boolean isMetroStyle = KeyboardTheme.STYLE_METRO.equals(colors.getThemeStyle());
         keyPreviewView.setPreviewVisual(key, iconsSet, drawParams);
-        keyPreviewView.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        mParams.setGeometry(keyPreviewView);
-        int previewWidth = keyPreviewView.getMeasuredWidth();
-        int previewHeight = keyPreviewView.getMeasuredHeight();
         int keyDrawWidth = key.getDrawWidth();
         int originX = CoordinateUtils.x(originCoords);
+        int previewWidth;
+        int previewHeight;
+        if (isMetroStyle) {
+            // Windows 10 Mobile key preview: flat accent rectangle matching exact key width,
+            // sitting directly above the top edge of the pressed key.
+            previewWidth = Math.max(1, keyDrawWidth);
+            previewHeight = Math.max(1, Math.round(key.getHeight() * 1.12f));
+            keyPreviewView.measure(
+                    View.MeasureSpec.makeMeasureSpec(previewWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(previewHeight, View.MeasureSpec.EXACTLY)
+            );
+            mParams.setGeometry(keyPreviewView);
+            mParams.setVisibleOffset(0);
+        } else {
+            keyPreviewView.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            mParams.setGeometry(keyPreviewView);
+            previewWidth = keyPreviewView.getMeasuredWidth();
+            previewHeight = keyPreviewView.getMeasuredHeight();
+        }
         // The key preview is horizontally aligned with the center of the visible part of the
         // parent key. If it doesn't fit in this {@link KeyboardView}, it is moved inward to fit and
         // the left/right background is used if such background is specified.
@@ -107,13 +125,12 @@ public final class KeyPreviewChoreographer {
         }
         boolean hasPopupKeys = (key.getPopupKeys() != null);
         keyPreviewView.setPreviewBackground(hasPopupKeys, keyPreviewPosition);
-        Colors colors = Settings.getValues().mColors;
         colors.setBackground(keyPreviewView, ColorType.KEY_PREVIEW_BACKGROUND);
 
-        // The key preview is placed vertically above the top edge of the parent key with an
-        // arbitrary offset.
-        int previewY = key.getY() - previewHeight + key.getHeight() - mParams.mPreviewOffset
-                + CoordinateUtils.y(originCoords);
+        // In Metro style, place the bottom edge of the preview flush against the top edge of the key.
+        int previewY = isMetroStyle
+                ? key.getY() - previewHeight - mParams.mPreviewOffset + CoordinateUtils.y(originCoords)
+                : key.getY() - previewHeight + key.getHeight() - mParams.mPreviewOffset + CoordinateUtils.y(originCoords);
 
         ViewLayoutUtils.placeViewAt(keyPreviewView, previewX, previewY, previewWidth, previewHeight);
         keyPreviewView.setPivotX(previewWidth / 2.0f);

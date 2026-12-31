@@ -17,6 +17,7 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -220,6 +221,17 @@ public final class EmojiPalettesView extends LinearLayout
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public WindowInsets dispatchApplyWindowInsets(final WindowInsets insets) {
+        if (Settings.getValues().mIsFloatingKeyboard) {
+            setPadding(0, 0, 0, 0);
+            return insets;
+        }
+        final WindowInsets applied = onApplyWindowInsets(insets);
+        return applied.isConsumed() ? applied : insets.consumeSystemWindowInsets();
+    }
+
+    @Override
     protected void onMeasure(final int widthMeasureSpec, final int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         final Resources res = getContext().getResources();
@@ -360,10 +372,15 @@ public final class EmojiPalettesView extends LinearLayout
                final EditorInfo editorInfo, final KeyboardActionListener keyboardActionListener) {
         initialize();
 
-        setupBottomRowKeyboard(editorInfo, keyboardActionListener);
+        final Keyboard bottomKeyboard = setupBottomRowKeyboard(editorInfo, keyboardActionListener);
         final KeyDrawParams params = new KeyDrawParams();
         params.updateParams(mEmojiLayoutParams.getBottomRowKeyboardHeight(), keyVisualAttr);
-        new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating
+        final int secondaryHeight = ResourceUtils.getSecondaryKeyboardHeight(getResources(), Settings.getValues());
+        final int indicatorHeight = mEmojiCategoryPageIndicatorView.getLayoutParams().height;
+        final LinearLayout.LayoutParams pagerLp = (LinearLayout.LayoutParams) mPager.getLayoutParams();
+        pagerLp.height = Math.max(0, secondaryHeight - indicatorHeight - bottomKeyboard.mOccupiedHeight);
+        pagerLp.bottomMargin = 0;
+        mPager.setLayoutParams(pagerLp);
         mEmojiCategory.reloadRecents(); // in case recents changed from outside emoji keyboards
         setupSidePadding();
         initDictionaryFacilitator();
@@ -382,13 +399,16 @@ public final class EmojiPalettesView extends LinearLayout
         mPager.getAdapter().notifyItemChanged(mEmojiCategory.getRecentTabId());
     }
 
-    private void setupBottomRowKeyboard(EditorInfo editorInfo, KeyboardActionListener keyboardActionListener) {
+    private Keyboard setupBottomRowKeyboard(EditorInfo editorInfo, KeyboardActionListener keyboardActionListener) {
         MainKeyboardView keyboardView = findViewById(R.id.bottom_row_keyboard);
+        keyboardView.setFitsSystemWindows(false);
+        keyboardView.setPadding(0, 0, 0, 0);
         keyboardView.setKeyboardActionListener(keyboardActionListener);
         PointerTracker.switchTo(keyboardView);
         KeyboardLayoutSet kls = KeyboardLayoutSet.Builder.Companion.buildEmojiClipBottomRow(getContext(), editorInfo);
         Keyboard keyboard = kls.getKeyboard(KeyboardElement.EMOJI_BOTTOM_ROW);
         keyboardView.setKeyboard(keyboard);
+        return keyboard;
     }
 
     private void setupSidePadding() {

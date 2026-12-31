@@ -73,12 +73,34 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_PINK = "pink"
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
+        // Authentic Windows 10 Mobile 48-tile accent palette (6x8 grid) + signature electric indigo tile
+        val W10M_ACCENT_COLORS = intArrayOf(
+            // Row 1
+            0xFFF6BC41.toInt(), 0xFFD55459.toInt(), 0xFF3376CF.toInt(), 0xFF4397B9.toInt(), 0xFF797574.toInt(), 0xFF767676.toInt(),
+            // Row 2
+            0xFFF19236.toInt(), 0xFFD63230.toInt(), 0xFF2961AB.toInt(), 0xFF447C97.toInt(), 0xFF5E5A57.toInt(), 0xFF4B4A48.toInt(),
+            // Row 3
+            0xFFE76C30.toInt(), 0xFFD62E5F.toInt(), 0xFF8E8DD3.toInt(), 0xFF52B4C1.toInt(), 0xFF6B7688.toInt(), 0xFF6C7A7D.toInt(),
+            // Row 4
+            0xFFBC5827.toInt(), 0xFFB32553.toInt(), 0xFF6B68CF.toInt(), 0xFF3A8187.toInt(), 0xFF535C6B.toInt(), 0xFF4C5457.toInt(),
+            // Row 5
+            0xFFC94821.toInt(), 0xFFD02D8A.toInt(), 0xFF8266B3.toInt(), 0xFF4FAF94.toInt(), 0xFF5D7B73.toInt(), 0xFF697A67.toInt(),
+            // Row 6
+            0xFFDF7158.toInt(), 0xFFAF2475.toInt(), 0xFF6F4FA4.toInt(), 0xFF3A8274.toInt(), 0xFF506761.toInt(), 0xFF545E55.toInt(),
+            // Row 7
+            0xFFC2423F.toInt(), 0xFFB344AD.toInt(), 0xFFA44EBD.toInt(), 0xFF5CCA74.toInt(), 0xFF568125.toInt(), 0xFF82774A.toInt(),
+            // Row 8
+            0xFFEC534D.toInt(), 0xFF8C1B85.toInt(), 0xFF7D2394.toInt(), 0xFF3F8747.toInt(), 0xFF397A26.toInt(), 0xFF7C7461.toInt(),
+            // Row 9 (Signature Electric Indigo)
+            0xFF4864F6.toInt(),
+        )
+
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
             THEME_W10M_DARK,
             THEME_W10M_AMOLED,
             THEME_W10M_CRIMSON,
             THEME_W10M_EMERALD,
-            if (!isNight) THEME_W10M_LIGHT else null,
+            THEME_W10M_LIGHT,
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
@@ -163,45 +185,46 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             val backgroundImage = Settings.readUserBackgroundImage(context, isNight)
+            val w10mAccent = prefs.getInt(Settings.PREF_W10M_ACCENT_COLOR, Defaults.PREF_W10M_ACCENT_COLOR)
             return when (themeName) {
                 THEME_W10M_DARK -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#0078D7".toColorInt(), // Windows 10 Mobile signature blue
-                    "#171717".toColorInt(), // Charcoal Metro background
-                    "#353535".toColorInt(), // Flat alphanumeric keys
-                    "#474747".toColorInt(), // Authentic W10M lighter grey functional keys (Shift, Delete, &123, Emoji)
-                    "#353535".toColorInt(), // Spacebar
+                    w10mAccent,             // Active Windows 10 Mobile accent color
+                    "#1F1F1F".toColorInt(), // Exact W10M Dark keyboard background
+                    "#333333".toColorInt(), // Exact W10M Dark alphanumeric keys
+                    "#4B4B4B".toColorInt(), // Exact W10M Dark lighter grey functional keys (Shift, Delete, &123, Emoji)
+                    "#333333".toColorInt(), // Spacebar
                     Color.WHITE,
                     "#B0B0B0".toColorInt(),
                     Color.WHITE,
                     "#AAFFFFFF".toColorInt(),
-                    "#0078D7".toColorInt(),
+                    w10mAccent,
                     keyboardBackground = backgroundImage
                 )
                 THEME_W10M_AMOLED -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#0078D7".toColorInt(), // Windows 10 Mobile signature blue
-                    Color.BLACK,            // Pure 14T Pro AMOLED black
+                    w10mAccent,             // Active Windows 10 Mobile accent color
+                    Color.BLACK,            // Pure AMOLED black
                     "#202020".toColorInt(), // Flat dark letter keys
-                    "#303030".toColorInt(), // Slightly lighter functional keys (W10M hierarchy)
+                    "#343434".toColorInt(), // Slightly lighter functional keys (W10M hierarchy)
                     "#202020".toColorInt(), // Spacebar
                     Color.WHITE,
                     "#9E9E9E".toColorInt(),
                     Color.WHITE,
                     "#99FFFFFF".toColorInt(),
-                    "#0078D7".toColorInt(),
+                    w10mAccent,
                     keyboardBackground = backgroundImage
                 )
                 THEME_W10M_CRIMSON -> DefaultColors(
                     themeStyle,
                     hasBorders,
                     "#E51400".toColorInt(), // Classic Lumia Crimson accent
-                    "#171717".toColorInt(),
-                    "#353535".toColorInt(),
-                    "#474747".toColorInt(),
-                    "#353535".toColorInt(),
+                    "#1F1F1F".toColorInt(),
+                    "#333333".toColorInt(),
+                    "#4B4B4B".toColorInt(),
+                    "#333333".toColorInt(),
                     Color.WHITE,
                     "#B0B0B0".toColorInt(),
                     Color.WHITE,
@@ -213,10 +236,10 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     themeStyle,
                     hasBorders,
                     "#107C10".toColorInt(), // Classic Windows Emerald accent
-                    "#171717".toColorInt(),
-                    "#353535".toColorInt(),
-                    "#474747".toColorInt(),
-                    "#353535".toColorInt(),
+                    "#1F1F1F".toColorInt(),
+                    "#333333".toColorInt(),
+                    "#4B4B4B".toColorInt(),
+                    "#333333".toColorInt(),
                     Color.WHITE,
                     "#B0B0B0".toColorInt(),
                     Color.WHITE,
@@ -227,16 +250,16 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_W10M_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#0078D7".toColorInt(),
+                    w10mAccent,
                     "#D6D6D6".toColorInt(),
                     Color.WHITE,
-                    "#BDBDBD".toColorInt(),
+                    "#B8B8B8".toColorInt(),
                     Color.WHITE,
                     "#111111".toColorInt(),
                     "#555555".toColorInt(),
                     "#111111".toColorInt(),
                     "#88000000".toColorInt(),
-                    "#0078D7".toColorInt(),
+                    w10mAccent,
                     keyboardBackground = backgroundImage
                 )
                 THEME_DYNAMIC -> {

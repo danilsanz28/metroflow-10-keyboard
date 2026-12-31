@@ -1,4 +1,5 @@
 import com.android.build.api.variant.ApplicationVariant
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -24,7 +25,7 @@ android {
 
     val metroflowKeystoreFile = file("../keystore/metroflow.jks")
     val metroflowKeystorePropsFile = file("../keystore/keystore.properties")
-    val keystoreProps = java.util.Properties().apply {
+    val keystoreProps = Properties().apply {
         if (metroflowKeystorePropsFile.exists()) {
             metroflowKeystorePropsFile.inputStream().use { load(it) }
         }

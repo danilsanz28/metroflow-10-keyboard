@@ -8,12 +8,15 @@ import android.content.SharedPreferences
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import helium314.keyboard.event.HapticEvent
+import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardLayoutSet
@@ -72,6 +75,16 @@ class ClipboardHistoryView @JvmOverloads constructor(
         fitsSystemWindows = true
     }
 
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        if (Settings.getValues().mIsFloatingKeyboard) {
+            setPadding(0, 0, 0, 0)
+            return insets
+        }
+        val applied = onApplyWindowInsets(insets)
+        @Suppress("DEPRECATION")
+        return if (applied.isConsumed) applied else insets.consumeSystemWindowInsets()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val res = context.resources
@@ -125,13 +138,16 @@ class ClipboardHistoryView @JvmOverloads constructor(
         toolbarKeys.forEach { it.layoutParams = toolbarKeyLayoutParams }
     }
 
-    private fun setupBottomRowKeyboard(editorInfo: EditorInfo, listener: KeyboardActionListener) {
+    private fun setupBottomRowKeyboard(editorInfo: EditorInfo, listener: KeyboardActionListener): Keyboard {
         val keyboardView = findViewById<MainKeyboardView>(R.id.bottom_row_keyboard)
+        keyboardView.fitsSystemWindows = false
+        keyboardView.setPadding(0, 0, 0, 0)
         keyboardView.setKeyboardActionListener(listener)
         PointerTracker.switchTo(keyboardView)
         val kls = KeyboardLayoutSet.Builder.buildEmojiClipBottomRow(context, editorInfo)
         val keyboard = kls.getKeyboard(KeyboardElement.CLIPBOARD_BOTTOM_ROW)
         keyboardView.setKeyboard(keyboard)
+        return keyboard
     }
 
     fun setHardwareAcceleratedDrawingEnabled(enabled: Boolean) {
@@ -155,9 +171,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
         val params = KeyDrawParams()
         params.updateParams(clipboardLayoutParams.bottomRowKeyboardHeight, keyVisualAttr)
         val settings = Settings.getInstance()
-        KeyboardTypeface.customTypeface()?.let { params.mTypeface = it }
+        KeyboardTypeface.effectiveTypeface()?.let { params.mTypeface = it }
         setupClipKey(params)
-        setupBottomRowKeyboard(editorInfo, keyboardActionListener)
+        val bottomKeyboard = setupBottomRowKeyboard(editorInfo, keyboardActionListener)
+        val exactListHeight = (ResourceUtils.getSecondaryKeyboardHeight(resources, settings.current) - bottomKeyboard.mOccupiedHeight).coerceAtLeast(0)
 
         placeholderView.apply {
             KeyboardTypeface.applyToTextView(this)
@@ -168,8 +185,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
             adapter = clipboardAdapter
             val keyboardWidth = ResourceUtils.getKeyboardWidth(context, settings.current)
             layoutParams.width = keyboardWidth
-            // new ClipboardLayoutParams means ClipboardAdapter has wrong gaps, but that's ok (only relevant when resizing floating keyboard)
-            ClipboardLayoutParams(context).setListProperties(this)
+            (layoutParams as FrameLayout.LayoutParams).height = exactListHeight
+            layoutParams = layoutParams
 
             // set side padding
             val keyboardAttr = context.obtainStyledAttributes(

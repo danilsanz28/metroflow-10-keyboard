@@ -553,4 +553,9 @@
     <string name="delete_swipe_letters">Letras</string>
     <string name="delete_swipe_words">Palabras</string>
     <string name="gesture_data_single_instance_per_word">Evitar palabras repetidas</string>
+    <string name="w10m_colors_title">Colores</string>
+    <string name="w10m_colors_summary">Modo Oscuro / Claro y colores de acento de Windows 10 Mobile</string>
+    <string name="w10m_mode_dark">Oscuro</string>
+    <string name="w10m_mode_light">Claro</string>
+    <string name="w10m_choose_accent_color">Elige tu color de acento</string>
 </resources>

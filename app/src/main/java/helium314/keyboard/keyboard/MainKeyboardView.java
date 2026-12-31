@@ -762,8 +762,13 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final float topY1 = 4.5f * density;
         final float topY2 = 7.1f * density;
         final float prevStroke = paint.getStrokeWidth();
-        paint.setColor(mLanguageOnSpacebarTextColor);
-        paint.setAlpha(120);
+        if (key.isPressed()) {
+            paint.setColor(Settings.getValues().mColors.get(ColorType.ACTION_KEY_ICON));
+            paint.setAlpha(180);
+        } else {
+            paint.setColor(mLanguageOnSpacebarTextColor);
+            paint.setAlpha(120);
+        }
         paint.setStrokeWidth(Math.max(1.5f, 1.1f * density));
         canvas.drawLine(cx - barHalfWidth, topY1, cx + barHalfWidth, topY1, paint);
         canvas.drawLine(cx - barHalfWidth, topY2, cx + barHalfWidth, topY2, paint);

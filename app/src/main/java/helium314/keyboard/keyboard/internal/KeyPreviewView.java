@@ -79,6 +79,9 @@ public class KeyPreviewView extends TextView {
         background.getPadding(mBackgroundPadding);
         final int maxWidth = background.getIntrinsicWidth() - mBackgroundPadding.left
                 - mBackgroundPadding.right;
+        if (maxWidth <= 0) {
+            return;
+        }
         final float width = getTextWidth(text, getPaint());
         if (width <= maxWidth) {
             sNoScaleXTextSet.add(text);

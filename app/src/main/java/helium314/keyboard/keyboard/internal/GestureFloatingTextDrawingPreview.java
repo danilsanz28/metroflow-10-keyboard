@@ -73,7 +73,7 @@ public class GestureFloatingTextDrawingPreview extends AbstractDrawingPreview {
             mPaint.setAntiAlias(true);
             mPaint.setTextAlign(Align.CENTER);
             mPaint.setTextSize(mGesturePreviewTextSize);
-            mPaint.setTypeface(KeyboardTypeface.customTypeface());
+            mPaint.setTypeface(KeyboardTypeface.effectiveTypeface());
             mPaint.setColor(mGesturePreviewTextColor);
             return mPaint;
         }

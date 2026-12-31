@@ -5,17 +5,36 @@ package helium314.keyboard.keyboard
 import android.content.Context
 import android.graphics.Typeface
 import android.widget.TextView
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.core.content.res.ResourcesCompat
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.isEmoji
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 
 object KeyboardTypeface {
     private val lock = Any()
+
+    val selawikFontFamily: FontFamily = FontFamily(
+        Font(R.font.selawik_light, FontWeight.Light),
+        Font(R.font.selawik_regular, FontWeight.Normal),
+        Font(R.font.selawik_semibold, FontWeight.Medium),
+        Font(R.font.selawik_semibold, FontWeight.SemiBold),
+        Font(R.font.selawik_bold, FontWeight.Bold),
+    )
 
     private var cachedCustomTypeface: Typeface? = null
     private var cachedCustomFontFamily: FontFamily? = null
     @Volatile
     private var customTypefaceLoaded = false
+
+    private var cachedMetroRegularTypeface: Typeface? = null
+    private var cachedMetroSemiboldTypeface: Typeface? = null
+    @Volatile
+    private var metroTypefaceLoaded = false
 
     private var cachedEmojiTypeface: Typeface? = null
     @Volatile
@@ -23,20 +42,54 @@ object KeyboardTypeface {
 
     private fun loadCustomTypeface(context: Context): Typeface? {
         return runCatching {
-            Typeface.createFromFile(Settings.getCustomFontFile(context))
+            val file = Settings.getCustomFontFile(context)
+            if (file.exists()) Typeface.createFromFile(file) else null
         }.getOrNull()
     }
 
     private fun loadCustomEmojiTypeface(context: Context): Typeface? {
         return runCatching {
-            Typeface.createFromFile(Settings.getCustomEmojiFontFile(context))
+            val file = Settings.getCustomEmojiFontFile(context)
+            if (file.exists()) Typeface.createFromFile(file) else null
         }.getOrNull()
+    }
+
+    private fun ensureMetroTypefaceLoaded(context: Context) {
+        if (metroTypefaceLoaded) return
+        synchronized(lock) {
+            if (!metroTypefaceLoaded) {
+                cachedMetroRegularTypeface = runCatching {
+                    ResourcesCompat.getFont(context, R.font.selawik_regular)
+                }.getOrNull()
+                cachedMetroSemiboldTypeface = runCatching {
+                    ResourcesCompat.getFont(context, R.font.selawik_semibold)
+                }.getOrNull() ?: cachedMetroRegularTypeface
+                metroTypefaceLoaded = true
+            }
+        }
+    }
+
+    private fun isMetroStyle(): Boolean {
+        runCatching {
+            Settings.getValues()?.mColors?.themeStyle?.let { return it == KeyboardTheme.STYLE_METRO }
+        }
+        val context = runCatching { Settings.getCurrentContext() }.getOrNull() ?: return true
+        return runCatching {
+            context.prefs().getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == KeyboardTheme.STYLE_METRO
+        }.getOrDefault(true)
+    }
+
+    @JvmStatic
+    fun metroTypeface(bold: Boolean = false): Typeface? {
+        val context = runCatching { Settings.getCurrentContext() }.getOrNull() ?: return null
+        ensureMetroTypefaceLoaded(context)
+        return if (bold) cachedMetroSemiboldTypeface else cachedMetroRegularTypeface
     }
 
     @JvmStatic
     fun customTypeface(): Typeface? {
         if (customTypefaceLoaded) return cachedCustomTypeface
-        val context = Settings.getCurrentContext() ?: return null
+        val context = runCatching { Settings.getCurrentContext() }.getOrNull() ?: return null
         synchronized(lock) {
             if (!customTypefaceLoaded) {
                 cachedCustomTypeface = loadCustomTypeface(context)
@@ -48,9 +101,14 @@ object KeyboardTypeface {
     }
 
     @JvmStatic
+    fun effectiveTypeface(): Typeface? {
+        return customTypeface() ?: if (isMetroStyle()) metroTypeface(false) else null
+    }
+
+    @JvmStatic
     fun emojiTypeface(): Typeface? {
         if (emojiTypefaceLoaded) return cachedEmojiTypeface
-        val context = Settings.getCurrentContext() ?: return null
+        val context = runCatching { Settings.getCurrentContext() }.getOrNull() ?: return null
         synchronized(lock) {
             if (!emojiTypefaceLoaded) {
                 cachedEmojiTypeface = loadCustomEmojiTypeface(context)
@@ -63,7 +121,7 @@ object KeyboardTypeface {
     @JvmStatic
     fun customFontFamily(): FontFamily? {
         if (!customTypefaceLoaded) customTypeface()
-        return cachedCustomFontFamily
+        return cachedCustomFontFamily ?: if (isMetroStyle()) selawikFontFamily else null
     }
 
     @JvmStatic
@@ -72,16 +130,20 @@ object KeyboardTypeface {
         defaultTypeface: Typeface = Typeface.DEFAULT,
     ): Typeface {
         val emojiTypeface = emojiTypeface()
-        return if (emojiTypeface != null && text != null && isEmoji(text)) {
-            emojiTypeface
-        } else {
-            customTypeface() ?: defaultTypeface
+        if (emojiTypeface != null && text != null && isEmoji(text)) {
+            return emojiTypeface
         }
+        customTypeface()?.let { return it }
+        if (isMetroStyle()) {
+            metroTypeface(defaultTypeface.isBold)?.let { return it }
+        }
+        return defaultTypeface
     }
 
     @JvmStatic
     fun applyToTextView(textView: TextView) {
-        applyToTextView(textView, textView.text, Typeface.DEFAULT)
+        val base = textView.typeface ?: Typeface.DEFAULT
+        applyToTextView(textView, textView.text, base)
     }
 
     @JvmStatic

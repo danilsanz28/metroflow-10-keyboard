@@ -17,8 +17,11 @@
 
     <style name="Keyboard.Metro_Base_Border" parent="Keyboard">
         <item name="themeId">MetroBaseBorder</item>
-        <item name="horizontalGap">1.5%p</item>
-        <item name="verticalGap">2.5%p</item>
+        <!-- Authentic Windows 10 Mobile tall 1:1.58 key tiles and uniform thin grid gaps -->
+        <item name="horizontalGap">1.1%p</item>
+        <item name="verticalGap">1.8%p</item>
+        <item name="keyboardTopPadding">1.8%p</item>
+        <item name="keyboardBottomPadding">1.8%p</item>
     </style>
 
     <style name="KeyboardView.Metro_Base_Border" parent="KeyboardView.LXX_Base">
@@ -26,6 +29,8 @@
         <item name="keyBackground">@drawable/btn_keyboard_key_metro_border</item>
         <item name="functionalKeyBackground">@drawable/btn_keyboard_key_metro_border</item>
         <item name="spacebarBackground">@drawable/btn_keyboard_key_metro_border</item>
+        <item name="keyLetterSize">50%</item>
+        <item name="keyLabelSize">32%</item>
     </style>
 
     <style name="MainKeyboardView.Metro_Base_Border" parent="MainKeyboardView.LXX_Base">
@@ -34,6 +39,10 @@
         <item name="functionalKeyBackground">@drawable/btn_keyboard_key_metro_border</item>
         <item name="spacebarBackground">@drawable/btn_keyboard_key_metro_border</item>
         <item name="keyPreviewBackground">@drawable/keyboard_key_feedback_metro</item>
+        <item name="keyPreviewOffset">0dp</item>
+        <item name="keyLetterSize">50%</item>
+        <item name="keyLabelSize">32%</item>
+        <item name="keyPreviewTextRatio">58%</item>
     </style>
 
     <style name="EmojiPalettesView.Metro_Base_Border" parent="EmojiPalettesView.LXX_Base">
@@ -56,6 +65,7 @@
     </style>
 
     <style name="SuggestionStripView.Metro_Base_Border" parent="SuggestionStripView.LXX_Base">
-        <item name="android:background">@drawable/keyboard_suggest_strip_lxx_base_border</item>
+        <item name="android:background">@drawable/keyboard_background_lxx_base_border</item>
+        <item name="android:src">@android:color/transparent</item>
     </style>
 </resources>

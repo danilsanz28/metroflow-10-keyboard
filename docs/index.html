@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetroFlow 10, teclado para Android</title>
+<meta name="description" content="Teclado libre para Android inspirado en Windows 10 Mobile. Sin permiso de internet, con 49 colores de acento y cursor de 360 grados.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MetroFlow 10">
+<meta property="og:description" content="El teclado de Windows 10 Mobile, en tu Android. Libre y sin conexión.">
+<meta property="og:url" content="https://danilsanz28.github.io/metroflow-10-keyboard/">
+<link rel="canonical" href="https://danilsanz28.github.io/metroflow-10-keyboard/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Selawik;font-weight:300;src:url(fonts/selawik_light.ttf);font-display:swap}
+@font-face{font-family:Selawik;font-weight:400;src:url(fonts/selawik_regular.ttf);font-display:swap}
+@font-face{font-family:Selawik;font-weight:600;src:url(fonts/selawik_semibold.ttf);font-display:swap}
+:root{--accent:#4864f6;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#000;color:#fff;color-scheme:dark;font:17px/1.55 Selawik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:300;line-height:1.08;margin:0 0 20px;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,60px)}
+h2{font-size:clamp(32px,4vw,46px)}
+h3{font-size:19px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 18px;max-width:62ch}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #000}
+button{font:inherit;color:inherit;border:0;border-radius:0;cursor:pointer}
+.band{padding:clamp(48px,7vw,96px) max(5vw,20px)}
+.in{max-width:1240px;margin:auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,88px);align-items:center}
+.grey{background:#1f1f1f}.soft{color:#c4c4c4}
+nav.band{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-top:16px;padding-bottom:16px}
+nav b{font-weight:600;font-size:19px;margin-right:auto}
+nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
+#inicio{padding-top:clamp(20px,3vw,40px)}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}
+.go a{padding:13px 24px;text-decoration:none;font-weight:600;background:#333}
+.go a:first-child{background:var(--accent);color:var(--on)}.go a:hover{outline:2px solid #888}
+.small{font-size:14px;color:#b0b0b0}
+/* teclado */
+#demo{--bg:#1f1f1f;--key:#333;--fn:#4b4b4b;--kt:#fff;background:var(--bg);color:var(--kt);user-select:none;-webkit-user-select:none}
+#demo.amoled{--bg:#000;--key:#202020;--fn:#343434;outline:1px solid #333}
+#demo.light{--bg:#d6d6d6;--key:#fff;--fn:#b8b8b8;--kt:#111}
+#text{background:#fff;color:#111;height:190px;padding:18px;font-size:22px;line-height:1.45;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#text i{display:inline-block;width:2px;height:1.15em;margin:0 -1px;vertical-align:-.2em;background:var(--accent);animation:b 1.1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+#text .sel{background:var(--accent);color:var(--on)}
+#keys{position:relative;padding:44px 1.1% 1.8%;touch-action:none}
+.row{display:flex;justify-content:center;gap:1.1%;margin-top:1.6%}
+.k{position:relative;flex:1 1 0;height:clamp(46px,5vw,60px);padding:0;background:var(--key);font-size:21px;display:grid;place-items:center}
+.k.fn{background:var(--fn);flex-grow:1.5;font-size:16px}.k.sp{flex-grow:4.6}.k.enter{background:var(--accent);color:var(--on);flex-grow:1.5}
+.k.sp::before{content:"";position:absolute;top:6px;left:50%;width:14px;height:3px;margin-left:-7px;border:solid #999;border-width:1px 0}
+.k.on{background:var(--accent);color:var(--on)}
+.k.ch.on::after{content:attr(data-c);position:absolute;z-index:2;left:0;right:0;bottom:100%;height:100%;background:var(--accent);display:grid;place-items:center;font-size:28px}
+.k svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.shift .up{box-shadow:inset 0 -3px var(--accent)}
+#stick{position:absolute;z-index:3;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;background:none;touch-action:none;cursor:grab}
+.puck{display:block;width:21px;height:21px;margin:auto;border-radius:50%;background:#232323;border:1px solid #121212;display:grid;place-items:center}
+.puck::after{content:"";width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--accent) 80%,#fff);transform:translate(var(--x,0),var(--y,0))}
+#stick.on .puck{width:34px;height:34px;border-color:var(--accent)}
+#stick.on .puck::after{width:12px;height:12px}
+/* colores */
+#colores{background:var(--accent);color:var(--on)}
+#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;background:#000;padding:14px}
+#pal button{aspect-ratio:1;position:relative}
+#pal [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+#pal [aria-pressed=true]::after{content:"✓";position:absolute;top:0;right:0;width:43%;height:43%;background:#fff;color:#000;font-size:13px;display:grid;place-items:center}
+#mode{display:flex;flex-wrap:wrap;gap:6px}
+#mode button{padding:11px 20px;background:#000;color:#fff}#mode [aria-pressed=true]{background:#fff;color:#000}
+.big{width:min(100%,400px);margin:auto;display:block}
+dl{margin:0}dl div{padding:16px 0;border-top:1px solid #4b4b4b}dt{font-weight:600}dd{margin:0;color:#c4c4c4}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px 48px;margin:0;padding:0;list-style:none}
+.list p{margin:0;color:#c4c4c4}
+ol{margin:0;padding-left:1.4em}ol li{padding:0 0 14px 8px}
+footer{border-top:1px solid #333}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.k{font-size:19px}.k.fn{font-size:14px}#text{height:160px}nav.band{column-gap:16px;font-size:15px}nav b{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#text i{animation:none}}
+</style>
+</head>
+<body>
+<nav class="band" aria-label="Principal"><b>MetroFlow 10</b><a href="#colores">Colores</a><a href="#cursor">Cursor</a><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a><a href="https://github.com/danilsanz28/metroflow-10-keyboard">GitHub</a></nav>
+<main>
+<section class="band" id="inicio"><div class="in two">
+<div>
+<h1>El teclado de Windows 10 Mobile, en tu Android</h1>
+<p class="soft">MetroFlow 10 recupera las teclas planas, el color de acento y el cursor flotante de aquel sistema. Es software libre y no pide permiso de internet.</p>
+<div class="go"><a href="https://github.com/danilsanz28/metroflow-10-keyboard/releases">Descargar APK</a><a href="https://github.com/danilsanz28/metroflow-10-keyboard">Ver el código</a></div>
+<p class="small">Android 5.0 o superior, en dispositivos de 64 bits.</p>
+</div>
+<div>
+<div id="demo">
+<div id="text" role="img" aria-label="Texto escrito en la demostración"></div>
+<div id="keys"></div>
+</div>
+<p class="small" style="margin-top:12px">Pruébalo: escribe y arrastra el punto para mover el cursor. Es una recreación web con los colores y la fuente de la app.</p>
+</div>
+</div></section>
+
+<section class="band" id="colores"><div class="in two">
+<div>
+<h2>49 colores de acento</h2>
+<p>Al pulsar una tecla, la tecla y su vista previa se llenan con el color que elijas. Toca uno: cambia esta página y también el teclado de arriba.</p>
+<div id="mode" role="group" aria-label="Tema del teclado"><button type="button" data-m="" aria-pressed="true">Oscuro</button><button type="button" data-m="amoled" aria-pressed="false">AMOLED</button><button type="button" data-m="light" aria-pressed="false">Claro</button></div>
+</div>
+<div id="pal" role="group" aria-label="Color de acento"></div>
+</div></section>
+
+<section class="band grey" id="cursor"><div class="in two">
+<svg class="big" viewBox="0 0 400 300" role="img" aria-label="El punto de control, situado entre las teclas Z, X y la fila inferior">
+<g fill="#333"><path d="M0 0h195v145H0zM205 0h195v145H205zM205 155h195v145H205z"/><path fill="#4b4b4b" d="M0 155h195v145H0z"/></g>
+<g fill="#fff" font-size="54" text-anchor="middle"><text x="85" y="88">z</text><text x="315" y="88">x</text><text x="315" y="245">,</text></g>
+<g fill="none" stroke="#fff" stroke-width="4"><circle cx="85" cy="232" r="24"/><path d="M73 238q12 13 24 0M77 225v3M93 225v3"/></g>
+<circle cx="200" cy="150" r="66" fill="#1a1a1a" stroke="var(--accent)" stroke-width="5"/><circle cx="222" cy="134" r="22" fill="var(--accent)"/>
+</svg>
+<div>
+<h2>Un punto para mover el cursor</h2>
+<p class="soft">Está donde lo ponía Windows 10 Mobile: en el cruce de la Z, la X y la fila inferior. Arrástralo hacia cualquier lado y el cursor avanza por el texto, sin tapar lo que escribes con el dedo.</p>
+<p class="soft">Con Mayús activada, el mismo gesto selecciona texto. Si no lo usas, puedes ocultarlo en Apariencia.</p>
+</div>
+</div></section>
+
+<section class="band" id="privacidad"><div class="in two">
+<div>
+<h2>Lo que escribes no sale del teléfono</h2>
+<p class="soft">La app no declara el permiso de internet, así que Android no le permite conectarse a la red. Las sugerencias y las palabras aprendidas se procesan en el dispositivo.</p>
+<p class="soft">Puedes comprobarlo en el <a href="https://github.com/danilsanz28/metroflow-10-keyboard/blob/main/app/src/main/AndroidManifest.xml">manifiesto de la app</a>.</p>
+</div>
+<dl>
+<div><dt>Leer y escribir el diccionario personal</dt><dd>Para usar y guardar tus propias palabras.</dd></div>
+<div><dt>Vibración</dt><dd>Para la respuesta al pulsar teclas.</dd></div>
+<div><dt>Aviso de arranque</dt><dd>Para prepararse cuando se enciende el teléfono.</dd></div>
+<div><dt>Internet</dt><dd>No se solicita.</dd></div>
+</dl>
+</div></section>
+
+<section class="band grey"><div class="in">
+<h2>También incluye</h2>
+<ul class="list">
+<li><h3>Cuatro idiomas de serie</h3><p>Diccionarios de español, inglés, portugués e italiano. Puedes añadir otros.</p></li>
+<li><h3>Escritura multilingüe</h3><p>Sugerencias en varios idiomas a la vez, sin cambiar de teclado.</p></li>
+<li><h3>Portapapeles</h3><p>Historial de lo que copias, a mano desde el teclado.</p></li>
+<li><h3>Una mano o dividido</h3><p>Dos formas de adaptar el teclado al tamaño de la pantalla.</p></li>
+<li><h3>Distribuciones propias</h3><p>Cambia las teclas de letras, símbolos, números y funciones.</p></li>
+<li><h3>Copia de seguridad</h3><p>Guarda y restaura ajustes, palabras aprendidas e historial.</p></li>
+</ul>
+</div></section>
+
+<section class="band" id="instalar"><div class="in two">
+<h2>Instalarlo en tu teléfono</h2>
+<ol>
+<li>Descarga el APK desde la <a href="https://github.com/danilsanz28/metroflow-10-keyboard/releases">página de versiones</a>.</li>
+<li>Ábrelo y permite la instalación desde esa app si Android lo pide.</li>
+<li>Abre MetroFlow 10 y activa el teclado en los ajustes de Android. El sistema muestra un aviso de privacidad con cualquier teclado que instales.</li>
+<li>Selecciónalo como teclado actual.</li>
+</ol>
+</div></section>
+</main>
+<footer class="band"><div class="in two" style="align-items:start">
+<div>
+<h3>Hecho sobre HeliBoard</h3>
+<p class="soft">MetroFlow 10 es una versión modificada de <a href="https://github.com/HeliBorg/HeliBoard">HeliBoard</a>, basado a su vez en <a href="https://github.com/openboard-team/openboard">OpenBoard</a> y en el teclado de AOSP. Gracias a quienes los mantienen.</p>
+</div>
+<div class="small">
+<p>Licencia <a href="https://github.com/danilsanz28/metroflow-10-keyboard/blob/main/LICENSE">GPL 3.0</a>. La fuente Selawik es de Microsoft y usa la <a href="fonts/LICENSE-Selawik.txt">SIL Open Font License</a>.</p>
+<p>Proyecto independiente, sin relación con Microsoft ni con HeliBoard. Windows es una marca de Microsoft.</p>
+</div>
+</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s),demo=$('#demo'),keys=$('#keys'),text=$('#text');
+// Paleta W10M_ACCENT_COLORS de KeyboardTheme.kt
+const pal='F6BC41 D55459 3376CF 4397B9 797574 767676 F19236 D63230 2961AB 447C97 5E5A57 4B4A48 E76C30 D62E5F 8E8DD3 52B4C1 6B7688 6C7A7D BC5827 B32553 6B68CF 3A8187 535C6B 4C5457 C94821 D02D8A 8266B3 4FAF94 5D7B73 697A67 DF7158 AF2475 6F4FA4 3A8274 506761 545E55 C2423F B344AD A44EBD 5CCA74 568125 82774A EC534D 8C1B85 7D2394 3F8747 397A26 7C7461 4864F6'.split(' ');
+$('#pal').innerHTML=pal.map(c=>`<button type="button" data-c="${c}" style="background:#${c}" aria-label="Color #${c}" aria-pressed="${c==='4864F6'}"></button>`).join('');
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const lum=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+$('#pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=document.documentElement.style;r.setProperty('--accent','#'+b.dataset.c);r.setProperty('--on',lum(b.dataset.c)>.179?'#000':'#fff');press($('#pal'),b)};
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;demo.classList.remove('amoled','light');if(b.dataset.m)demo.classList.add(b.dataset.m);press($('#mode'),b)};
+
+let s=[...'Hola, soy MetroFlow.\nMueve el cursor con el punto.'],pos=s.length,anchor=null,shift=false,sym=false;
+const ic={up:'<path d="M10 17V3M4 9l6-6 6 6"/>',del:'<path d="M7 4h12v12H7l-6-6zM10 7l6 6M16 7l-6 6"/>',enter:'<path d="M17 4v7H3M8 6l-5 5 5 5"/>',emo:'<circle cx="10" cy="10" r="8"/><path d="M6 12q4 4 8 0M7 7v1M13 7v1"/>'};
+const svg=n=>`<svg viewBox="0 0 20 20" aria-hidden="true">${ic[n]}</svg>`;
+const fn=(a,l,h,c='fn')=>`<button type="button" class="k ${c}" data-a="${a}" aria-label="${l}">${h}</button>`;
+const ch=c=>`<button type="button" class="k ch" data-c="${c}">${c}</button>`;
+function draw(){
+  const rows=sym?['1234567890','@#€%&-+()/','*":;!?=']:['qwertyuiop','asdfghjklñ','zxcvbnm'];
+  const r=rows.map(x=>[...x].map(c=>ch(shift&&!sym?c.toUpperCase():c)).join(''));
+  keys.innerHTML=`<div class="row">${r[0]}</div><div class="row">${r[1]}</div><div class="row">${fn('shift','Mayúsculas',svg('up'),'fn up')}${r[2]}${fn('del','Borrar',svg('del'))}</div><div class="row">${fn('sym',sym?'Letras':'Símbolos',sym?'abc':'&amp;123')}${fn('emo','Emoji',svg('emo'))}${ch(',')}${fn('space','Espacio','','sp')}${ch('.')}${fn('enter','Intro',svg('enter'),'enter')}</div><button type="button" id="stick" aria-label="Mover el cursor. Usa las flechas"><span class="puck"></span></button>`;
+  demo.classList.toggle('shift',shift);place();
+}
+function place(){
+  const st=$('#stick'),z=keys.querySelectorAll('.row')[2].children,b=keys.getBoundingClientRect(),p=z[1].getBoundingClientRect(),q=z[2].getBoundingClientRect(),d=keys.querySelectorAll('.row')[3].getBoundingClientRect();
+  st.hidden=sym;st.style.left=(p.right+q.left)/2-b.left+'px';st.style.top=(p.bottom+d.top)/2-b.top+'px';
+}
+function show(){
+  text.textContent='';const lo=anchor===null?pos:Math.min(anchor,pos),hi=anchor===null?pos:Math.max(anchor,pos),caret=document.createElement('i');
+  s.forEach((c,i)=>{if(i===pos)text.append(caret);const e=document.createElement('span');e.textContent=c;if(i>=lo&&i<hi)e.className='sel';text.append(e)});
+  if(pos===s.length)text.append(caret);
+  text.setAttribute('aria-label','Texto: '+s.join(''));
+}
+function cut(){if(anchor===null||anchor===pos){anchor=null;return false}const lo=Math.min(anchor,pos);s.splice(lo,Math.abs(anchor-pos));pos=lo;anchor=null;return true}
+function put(c){cut();if(s.length<110){s.splice(pos,0,c);pos++}show()}
+function act(b){
+  const a=b.dataset.a,c=b.dataset.c;
+  if(c){put(c);if(shift){shift=false;return true}}
+  else if(a==='space')put(' ');else if(a==='enter')put('\n');else if(a==='emo')put('🙂');
+  else if(a==='del'){if(!cut()&&pos){s.splice(--pos,1)}show()}
+  else if(a==='shift'){shift=!shift;return true}
+  else if(a==='sym'){sym=!sym;return true}
+}
+function move(d,sel){
+  if(sel){if(anchor===null)anchor=pos}else anchor=null;
+  if(d==='l')pos=Math.max(0,pos-1);else if(d==='r')pos=Math.min(s.length,pos+1);
+  else{
+    // Sube o baja a la posición más cercana de la línea vecina
+    const c=text.querySelector('i').getBoundingClientRect(),h=parseFloat(getComputedStyle(text).lineHeight),y=c.top+c.height/2+(d==='u'?-h:h);let best=1e9,to=pos;
+    text.querySelectorAll('span').forEach((e,i)=>{const r=e.getClientRects()[0];if(!r||Math.abs((r.top+r.bottom)/2-y)>h/2)return;const n=Math.abs(r.left-c.left);if(n<best){best=n;to=i}});
+    pos=to;
+  }
+  show();
+}
+let held=null,drag=null;
+const release=()=>{if(held){const b=held;held=null;b.classList.remove('on')}if(drag){clearInterval(drag.t);drag=null;const st=$('#stick');st.classList.remove('on');st.firstChild.removeAttribute('style')}};
+keys.addEventListener('pointerdown',e=>{
+  if(e.button)return;release();
+  const st=e.target.closest('#stick');
+  if(st){st.setPointerCapture(e.pointerId);st.classList.add('on');drag={x:e.clientX,y:e.clientY,dx:0,dy:0};
+    drag.t=setInterval(()=>{const {dx,dy}=drag;if(Math.hypot(dx,dy)<5)return;move(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d'),shift)},110);return}
+  const b=e.target.closest('.k');if(b){held=b;b.classList.add('on')}
+});
+addEventListener('pointermove',e=>{if(!drag)return;drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;const k=Math.min(1,11/(Math.hypot(drag.dx,drag.dy)||1)),p=$('#stick').firstChild.style;p.setProperty('--x',drag.dx*k+'px');p.setProperty('--y',drag.dy*k+'px')});
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+keys.addEventListener('click',e=>{const b=e.target.closest('.k');if(!b)return;const i=[...keys.querySelectorAll('.k')].indexOf(b),f=document.activeElement===b;if(act(b)){draw();if(f)keys.querySelectorAll('.k')[Math.min(i,keys.querySelectorAll('.k').length-1)].focus({preventScroll:true})}});
+keys.addEventListener('keydown',e=>{const d={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(d&&e.target.id==='stick'){e.preventDefault();move(d,shift||e.shiftKey)}});
+draw();show();new ResizeObserver(place).observe(keys);
+}
+</script>
+</body>
+</html>

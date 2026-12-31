@@ -717,6 +717,11 @@ New dictionary:
     <string name="style_name_Metro" tools:keep="@string/style_name_Metro">Windows 10 Mobile (Metro)</string>
     <string name="w10m_pointing_stick_title">Windows 10 Mobile cursor joystick</string>
     <string name="w10m_pointing_stick_summary">Show the classic accent trackpoint dot between Shift and Z for 360° cursor control and Shift text selection</string>
+    <string name="w10m_colors_title">Colors</string>
+    <string name="w10m_colors_summary">Dark / Light mode and Windows 10 Mobile accent colors</string>
+    <string name="w10m_mode_dark">Dark</string>
+    <string name="w10m_mode_light">Light</string>
+    <string name="w10m_choose_accent_color">Choose your accent color</string>
     <!-- Option for choosing colors -->
     <string name="theme_colors">Colors</string>
     <!-- Option for choosing colors for night mode -->
