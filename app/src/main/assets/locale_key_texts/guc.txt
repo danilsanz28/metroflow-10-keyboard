@@ -1,0 +1,14 @@
+[popup_keys]
+a á
+e é
+i í
+o ó
+u ü ú
+n ñ
+punctuation !autoColumnOrder!9 ' \, ? ! # ) ( / ; ¡ @ : - " + \% & ¿
+
+[extra_keys]
+2: ñ
+
+[tlds]
+co ve org

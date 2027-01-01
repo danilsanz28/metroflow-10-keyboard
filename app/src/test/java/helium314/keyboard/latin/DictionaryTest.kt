@@ -64,4 +64,41 @@ class DictionaryTest {
         tempFile.delete()
         tempFile2.delete()
     }
+
+    @Test fun bundledWayuunaikiDictionaryAndSubtype() {
+        val dictFile = File("src/main/assets/dicts/main_guc.dict")
+        assertTrue(dictFile.exists() && dictFile.length() > 100_000)
+        val headerBytes = dictFile.inputStream().use { it.readNBytes(256) }
+        // FormatSpec.VERSION202 magic (0x9BC13AFE) + version 202 (0x00CA)
+        assertEquals(0x9B.toByte(), headerBytes[0])
+        assertEquals(0xC1.toByte(), headerBytes[1])
+        assertEquals(0x3A.toByte(), headerBytes[2])
+        assertEquals(0xFE.toByte(), headerBytes[3])
+        assertEquals(0x00.toByte(), headerBytes[4])
+        assertEquals(0xCA.toByte(), headerBytes[5])
+        val headerAscii = String(headerBytes, Charsets.ISO_8859_1)
+        assertTrue(headerAscii.contains("dictionary\u001Fmain:guc\u001F"))
+        assertTrue(headerAscii.contains("locale\u001Fguc\u001F"))
+
+        val locale = helium314.keyboard.latin.dictionary.DictionaryInfoUtils.extractLocaleFromAssetsDictionaryFile("main_guc.dict")
+        assertEquals("guc", locale.toLanguageTag())
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val displayName = with(helium314.keyboard.latin.common.LocaleUtils) {
+            locale.localizedDisplayName(app.resources)
+        }
+        assertEquals("Wayuunaiki", displayName)
+
+        val subtypes = helium314.keyboard.latin.utils.SubtypeSettings.getResourceSubtypesForLocale(locale)
+        assertTrue(subtypes.isNotEmpty())
+
+        val spacing = helium314.keyboard.latin.settings.SpacingAndPunctuations(
+            helium314.keyboard.latin.utils.runInLocale(app.resources, locale) { it },
+            false,
+            locale
+        )
+        assertTrue(spacing.isWordConnector('\''.code))
+        assertTrue(spacing.isWordConnector('’'.code))
+        assertTrue(spacing.isWordConnector('ʼ'.code))
+    }
 }
+

@@ -14,7 +14,7 @@ MetroFlow 10 es una versión modificada de HeliBoard. Es un proyecto independien
 - **49 colores de acento:** se eligen en una pantalla de colores como la de Windows 10 Mobile.
 - **Temas propios:** oscuro, AMOLED, claro, carmesí y esmeralda.
 - **Punto de control del cursor:** está en el cruce de la Z, la X y la fila inferior. Se arrastra para mover el cursor en cualquier dirección y, con Mayús, para seleccionar texto. Se puede ocultar en Apariencia.
-- **Diccionarios incluidos:** español, inglés, portugués e italiano.
+- **Diccionarios incluidos:** español, inglés, portugués, italiano y wayuunaiki.
 
 ## Qué conserva de HeliBoard
 
@@ -40,7 +40,7 @@ La app no declara el permiso de internet, así que Android no le permite conecta
 
 ## Instalación
 
-Necesitas Android 5.0 o superior en un dispositivo de 64 bits (`arm64-v8a` o `x86_64`).
+Necesitas Android 5.0 o superior en dispositivos de 32 o 64 bits (`armeabi-v7a`, `arm64-v8a` o `x86_64`).
 
 1. Descarga el APK desde la [página de versiones](https://github.com/danilsanz28/metroflow-10-keyboard/releases).
 2. Ábrelo y permite la instalación si Android lo pide.
@@ -71,6 +71,7 @@ MetroFlow 10, como versión modificada de HeliBoard y OpenBoard, se distribuye b
 - **Teclado de AOSP:** el código original usa la [licencia Apache 2.0](LICENSE-Apache-2.0).
 - **Icono:** es el de HeliBoard, bajo [Creative Commons BY-SA 4.0](LICENSE-CC-BY-SA-4.0).
 - **Fuente Selawik:** © 2015 Microsoft Corporation, bajo la [SIL Open Font License 1.1](docs/fonts/LICENSE-Selawik.txt).
+- **Diccionario de wayuunaiki (`main_guc.dict`):** compilado a partir de los textos libres de [Wikipeetia süka wayuunaiki](https://guc.wikipedia.org), bajo [Creative Commons BY-SA 4.0](LICENSE-CC-BY-SA-4.0).
 
 Windows es una marca de Microsoft.
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <!-- Wayuunaiki (guc): treat ASCII ', curly ’, and modifier apostrophe ʼ (saltillo / glottal stop) as word connectors -->
+    <string name="symbols_word_connectors">\'’ʼ-</string>
+</resources>
